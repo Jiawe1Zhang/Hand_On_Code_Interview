@@ -1,19 +1,27 @@
-import torch 
-import torch.nn 
+#### 3. 代码示例（单层单向）
+import torch
+import torch.nn as nn
 
+# 1. 定义 GRU
 gru = nn.GRU(
-    input_size = 32,
-    hidden_size = 128,
-    num_layers = 1, 
-    batch_first = True
+    input_size=16,    # 每个时间步的特征维度
+    hidden_size=32,   # 隐藏状态维度（输出特征维度）
+    num_layers=1,     # 堆叠层数
+    batch_first=True  # 让 batch_size 位于第 0 维
 )
 
-x = torch.randn(4, 16, 32)
+# 2. 构造输入: (batch_size=4, seq_len=10, input_size=16)
+x = torch.randn(4, 10, 16)
 
-out, h_s = gru(x)
+# 3. 前向传播（省略 h0 时默认全 0 初始化）
+output, h_n = gru(x)
 
+print(output.shape)  # torch.Size([4, 10, 32]) -> 全序列每步输出
+print(h_n.shape)     # torch.Size([1, 4, 32])  -> 末步状态 (num_layers, batch, hidden)
 
-# %% [markdown]
+# 取最后一层末步输出接全连接层: h_n[-1] -> (4, 32)
+last_hidden = h_n[-1]
+
 """
 ### `torch.nn.GRU` 核心说明
 
@@ -38,29 +46,4 @@ out, h_s = gru(x)
 > - **序列标注 / Seq2Seq**（每步都需输出）：使用完整的 `output`。
 > - **常见注意点**：即使设置 `batch_first=True`，`h_n` 的第 0 维依然是 `num_layers`，`batch_size` 在第 1 维。
 
-#### 3. 代码示例（单层单向）
-```python
-import torch
-import torch.nn as nn
-
-# 1. 定义 GRU
-gru = nn.GRU(
-    input_size=16,    # 每个时间步的特征维度
-    hidden_size=32,   # 隐藏状态维度（输出特征维度）
-    num_layers=1,     # 堆叠层数
-    batch_first=True  # 让 batch_size 位于第 0 维
-)
-
-# 2. 构造输入: (batch_size=4, seq_len=10, input_size=16)
-x = torch.randn(4, 10, 16)
-
-# 3. 前向传播（省略 h0 时默认全 0 初始化）
-output, h_n = gru(x)
-
-print(output.shape)  # torch.Size([4, 10, 32]) -> 全序列每步输出
-print(h_n.shape)     # torch.Size([1, 4, 32])  -> 末步状态 (num_layers, batch, hidden)
-
-# 取最后一层末步输出接全连接层: h_n[-1] -> (4, 32)
-last_hidden = h_n[-1]
-```
 """

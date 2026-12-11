@@ -4,3 +4,5 @@
 
 这个readme我都不可能让 AI 自己写
 说实话， vibe coding 用多了， 连 Git 都用不明白
+
+vibe research & vibe coding 太久了, 连torch 很多基本方法都忘记了, 哎

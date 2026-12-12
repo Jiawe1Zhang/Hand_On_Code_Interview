@@ -57,8 +57,8 @@ def topk_opd_loss(student, teacher, teacher_ids):
 
     topk_kl = (p * (teacher - student)).sum(-1)
 
-    p_tail = (1.0 - p.sum(dim=-1))
-    q_tail = (1.0 - q.sum(dim=-1))
+    p_tail = (1.0 - p.sum(dim=-1)).climp(eps)
+    q_tail = (1.0 - q.sum(dim=-1)).climp(eps)
     tail = p_tail * (p_tail.log() - q_tail.log())
 
     loss = topk_kl + tail
@@ -82,6 +82,7 @@ if __name__ == "__main__":
 
     optimizer = torch.optim.Adam(student.paremeteres(), lr=1e-3)
 
+    # 整体主循环, 对student 和 teacher 的logits 和 log_probs 的处理, 应该是基本功, 学LLM 必备好吧, 25年的时候就应该滚瓜烂熟的... 26暑期和秋招应该算是基本功了
     for _ in range(steps):
         prompt = torch.randint(0, vocab_size, (batch_size, prompt_length))
         tokens = rollout(student, prompt)
@@ -89,7 +90,7 @@ if __name__ == "__main__":
 
         student_logits = student(tokens[:,:-1])[:,prompt_length-1:,:]
         student_log_probs = F.log_softmax(student_logits, dim=-1)
-        student_log_probs_topk = torch.gather(student_log_prob, dim=-1, index=teacher_ids)
+        student_log_probs_topk = torch.gather(student_log_probs, dim=-1, index=teacher_ids)
 
         loss = topk_opd_loss(student_log_probs_topk, teacher_log_probs_topk, teacher_ids)
 

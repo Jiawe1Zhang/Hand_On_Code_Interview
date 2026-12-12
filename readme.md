@@ -8,5 +8,16 @@
 vibe research & vibe coding 太久了, 连torch 很多基本方法都忘记了, 哎
 
 
+```text
+Hand_On_Code_Interview/
+├── opd/                 
+│   ├── opd.py
+│   └── tail_aware_loss.md
+```
 
-## opd 手搓 (verl tail-aware loss 实现版)
+
+## opd 手搓 (verl tail-aware loss 实现版) 
+
+
+
+

@@ -17,6 +17,9 @@ Hand_On_Code_Interview/
 
 
 ## opd 手搓 (verl tail-aware loss 实现版) 
+$$
+\mathcal{L}_{\text{tail-aware}} = \underbrace{\sum_{i \in T_K} p_i \log \frac{p_i}{q_i}}_{\text{Top-K}} + \underbrace{(1 - P_K) \log \frac{1 - P_K}{1 - Q_K}}_{\text{Tail}}
+$$
 
 
 

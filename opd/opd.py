@@ -57,8 +57,9 @@ def topk_opd_loss(student, teacher, teacher_ids):
 
     topk_kl = (p * (teacher - student)).sum(-1)
 
-    p_tail = (1.0 - p.sum(dim=-1)).climp(eps)
-    q_tail = (1.0 - q.sum(dim=-1)).climp(eps)
+    # 最好是clamp 到eps, 而不是 0.0
+    p_tail = (1.0 - p.sum(dim=-1)).clamp_min(eps)
+    q_tail = (1.0 - q.sum(dim=-1)).clamp_min(eps)
     tail = p_tail * (p_tail.log() - q_tail.log())
 
     loss = topk_kl + tail
@@ -71,6 +72,7 @@ if __name__ == "__main__":
     steps = 100
     vocab_size = 128
     k = 3
+    eps = 1e-8
 
 
     teacher = Tinyllm(32, 128).eval()

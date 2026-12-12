@@ -55,7 +55,7 @@ def topk_opd_loss(student, teacher, teacher_ids):
     p = torch.exp(student)
     q = torch.exp(teacher)
 
-    topk_kl = p * (teacher - student).sum(-1)
+    topk_kl = (p * (teacher - student)).sum(-1)
 
     p_tail = (1.0 - p.sum(dim=-1))
     q_tail = (1.0 - q.sum(dim=-1))
@@ -63,7 +63,7 @@ def topk_opd_loss(student, teacher, teacher_ids):
 
     loss = topk_kl + tail
 
-    return loss
+    return loss.mean()    # 平均到每个token? 
 
 if __name__ == "__main__":
     batch_size = 32
@@ -72,11 +72,15 @@ if __name__ == "__main__":
     vocab_size = 128
     k = 3
 
+
     teacher = Tinyllm(32, 128).eval()
     student = Tinyllm(32, 128).train()
 
     for p in teacher.parameters():
         p.requires_grad = False
+
+
+    optimizer = torch.optim.Adam(student.paremeteres(), lr=1e-3)
 
     for _ in range(steps):
         prompt = torch.randint(0, vocab_size, (batch_size, prompt_length))
@@ -88,6 +92,10 @@ if __name__ == "__main__":
         student_log_probs_topk = torch.gather(student_log_prob, dim=-1, index=teacher_ids)
 
         loss = topk_opd_loss(student_log_probs_topk, teacher_log_probs_topk, teacher_ids)
+
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
 
 
 

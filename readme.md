@@ -6,3 +6,7 @@
 说实话， vibe coding 用多了， 连 Git 都用不明白
 
 vibe research & vibe coding 太久了, 连torch 很多基本方法都忘记了, 哎
+
+
+
+## opd 手搓 (verl tail-aware loss 实现版)
